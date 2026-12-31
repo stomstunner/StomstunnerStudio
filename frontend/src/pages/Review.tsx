@@ -103,6 +103,7 @@ export function Review() {
   const [musicEnabled, setMusicEnabled] = useState(false)
   const [musicSource, setMusicSource] = useState<Source | null>(null)
   const [musicSourceId, setMusicSourceId] = useState('')
+  const [musicLibrary, setMusicLibrary] = useState<Source[]>([])
   const [musicImporting, setMusicImporting] = useState(false)
   const [musicVolume, setMusicVolume] = useState(20)
   const [sourceAudioVolume, setSourceAudioVolume] = useState(100)
@@ -153,8 +154,8 @@ export function Review() {
 
   useEffect(() => {
     if (!jobId) return
-    void Promise.all([api.getJob(jobId), api.listClips(jobId), api.captionStyles(), api.listPresets()])
-      .then(([loadedJob, loadedClips, loadedStyles, loadedPresets]) => {
+    void Promise.all([api.getJob(jobId), api.listClips(jobId), api.captionStyles(), api.listPresets(), api.listSources()])
+      .then(([loadedJob, loadedClips, loadedStyles, loadedPresets, loadedSources]) => {
         setJob(loadedJob)
         if (!new URLSearchParams(window.location.search).has('end_s')) {
           setManualEnd(String(Math.min(30, loadedJob.source?.duration_s ?? 30)))
@@ -179,6 +180,7 @@ export function Review() {
         setClips(loadedClips)
         setStyles(loadedStyles)
         setPresets(loadedPresets)
+        setMusicLibrary(loadedSources.filter((source) => source.type === 'upload' && source.has_audio && !source.has_video))
         const requestedClip = new URLSearchParams(window.location.search).get('clip_id')
         setSelectedId((current) =>
           loadedClips.find((clip) => clip.id === requestedClip)?.id ?? current ?? loadedClips[0]?.id ?? null,
@@ -229,6 +231,7 @@ export function Review() {
     setDeletingMedia((current) => new Set(current).add(musicSource.id))
     try {
       await api.deleteAudioSource(musicSource.id)
+      setMusicLibrary((current) => current.filter((source) => source.id !== musicSource.id))
       setMusicSource(null)
       setMusicSourceId('')
       setMusicEnabled(false)
@@ -713,14 +716,26 @@ export function Review() {
                       try {
                         const source = await api.uploadSource(file)
                         if (!source.has_audio) throw new Error("This file has no readable audio track. Choose another audio file.")
+                        setMusicLibrary((current) => [source, ...current.filter((item) => item.id !== source.id)])
                         setMusicSource(source)
                         setMusicSourceId(source.id)
                         setMusicEnabled(true)
                       } catch (err) { setError(err as Error) } finally { setMusicImporting(false) }
                     }} className="mt-2 block w-full text-xs text-ink-400 file:mr-3 file:rounded-md file:border-0 file:bg-violet-500/15 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-violet-200" />
                   </label>
+                  {musicLibrary.length > 0 && <label className="mt-3 block text-xs text-ink-400">Select a track from this computer
+                    <select aria-label="Choose a soundtrack from the local music library" value={musicSourceId} onChange={(event) => {
+                      const source = musicLibrary.find((item) => item.id === event.target.value) ?? null
+                      setMusicSource(source)
+                      setMusicSourceId(source?.id ?? '')
+                      if (source) setMusicEnabled(true)
+                    }} className="mt-2 w-full rounded-lg border border-white/[0.08] bg-black/25 px-3 py-2.5 text-xs text-ink-200">
+                      <option value="">Choose an imported track…</option>
+                      {musicLibrary.map((source) => <option key={source.id} value={source.id}>{source.title} · {formatDuration(source.duration_s)}</option>)}
+                    </select>
+                  </label>}
                   {musicImporting && <p className="mt-2 text-[11px] text-violet-200">Importing and checking soundtrack...</p>}
-                  {!musicSource && <p className="mt-2 text-[11px] leading-5 text-amber-200/80">Use a track file you own or are licensed to publish. YouTube music links cannot be imported here.</p>}
+                  {!musicSource && <p className="mt-2 text-[11px] leading-5 text-amber-200/80">YouTube music links cannot be imported here. Upload an audio track you own or are licensed to use, then choose it above or use Smart pick / Manual range.</p>}
                   {musicSource && <>
                     <p className="mt-2 truncate text-[11px] text-emerald-300">Ready Â· {musicSource.title} Â· {formatDuration(musicSource.duration_s)}</p>
                     <audio className="mt-3 h-9 w-full" controls preload="metadata" src={api.sourceMediaUrl(musicSource.id)} />
