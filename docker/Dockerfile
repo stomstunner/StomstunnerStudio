@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 
-# AutoClip — CPU image.
+# StomstunnerStudio — CPU image.
 #
 # Docker is the guaranteed path: it pins ffmpeg with libass, the exact Python
 # version MediaPipe has wheels for, and the font situation, all of which are the
 # usual sources of "works on my machine" in this space.
 #
 # For NVIDIA GPUs, build with:
-#   docker build -f docker/Dockerfile --target gpu -t autoclip:gpu .
+#   docker build -f docker/Dockerfile --target gpu -t stomstunnerstudio:gpu .
 
 # ---------------------------------------------------------------------------
 # Frontend build
@@ -64,7 +64,7 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
 
 # 0.0.0.0 is required to reach the container at all. There is no authentication,
 # so publish the port only to a network you trust.
-CMD ["autoclip", "serve", "--host", "0.0.0.0", "--port", "8000", "--no-open"]
+CMD ["stomstunnerstudio", "serve", "--host", "0.0.0.0", "--port", "8000", "--no-open"]
 
 # ---------------------------------------------------------------------------
 # GPU variant

@@ -33,7 +33,7 @@ hain.
 Naya PowerShell terminal kholen:
 
 ```powershell
-Set-Location "$env:USERPROFILE\Desktop\StomstunnerStudio\autoclip"
+Set-Location "$env:USERPROFILE\Desktop\StomstunnerStudio\stomstunnerstudio"
 ```
 
 Agar project kisi aur folder mein hai, command mein us folder ka path use karein.
@@ -109,8 +109,8 @@ terminal mein nahi chalenge; woh pehle terminal mein chalayein.
 Project folder mein, activated Python environment ke saath:
 
 ```powershell
-autoclip doctor
-autoclip serve --host 127.0.0.1 --port 8000 --no-open
+stomstunnerstudio doctor
+stomstunnerstudio serve --host 127.0.0.1 --port 8000 --no-open
 ```
 
 Server terminal khula rehne dein. Browser mein ye address kholen:
@@ -163,9 +163,9 @@ ke liye **Retry** bhi available rahega.
 Naye PowerShell terminal mein:
 
 ```powershell
-Set-Location "$env:USERPROFILE\Desktop\StomstunnerStudio\autoclip"
+Set-Location "$env:USERPROFILE\Desktop\StomstunnerStudio\stomstunnerstudio"
 .\.venv\Scripts\Activate.ps1
-autoclip serve --host 127.0.0.1 --port 8000 --no-open
+stomstunnerstudio serve --host 127.0.0.1 --port 8000 --no-open
 ```
 
 Agar Ollama background mein nahi chal raha, to use doosre terminal mein
@@ -174,7 +174,7 @@ Agar Ollama background mein nahi chal raha, to use doosre terminal mein
 
 ## Aam errors
 
-### `autoclip` command nahi milta
+### `stomstunnerstudio` command nahi milta
 
 Pehle project environment activate karein. Zaroorat ho to:
 
@@ -190,7 +190,7 @@ provider bhi selected hona chahiye.
 
 ### Browser console mein `127.0.0.1:5500/.../ws` error
 
-Ye VS Code Live Server ka reload client hai, AutoClip ka nahi. Live Server ka
+Ye VS Code Live Server ka reload client hai, StomstunnerStudio ka nahi. Live Server ka
 **Go Live** session band karein aur app ko `http://127.0.0.1:8000` par kholen.
 
 ### Browser mein UI nahi dikhti

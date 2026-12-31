@@ -101,7 +101,6 @@ export function Review() {
   const [generatingMetadata, setGeneratingMetadata] = useState(false)
   const [writeSrt, setWriteSrt] = useState(false)
   const [musicEnabled, setMusicEnabled] = useState(false)
-  const [musicUrl, setMusicUrl] = useState('')
   const [musicSource, setMusicSource] = useState<Source | null>(null)
   const [musicSourceId, setMusicSourceId] = useState('')
   const [musicImporting, setMusicImporting] = useState(false)
@@ -170,15 +169,12 @@ export function Review() {
           void api.getSource(audio.background_music_source_id).then((source) => {
             setMusicSource(source)
             setMusicSourceId(source.id)
-            setMusicUrl(source.url ?? '')
           }).catch(() => {
             setMusicSource(null)
-            setMusicUrl('')
           })
         } else {
           setMusicSource(null)
           setMusicSourceId('')
-          setMusicUrl('')
         }
         setClips(loadedClips)
         setStyles(loadedStyles)
@@ -235,7 +231,6 @@ export function Review() {
       await api.deleteAudioSource(musicSource.id)
       setMusicSource(null)
       setMusicSourceId('')
-      setMusicUrl('')
       setMusicEnabled(false)
       setMusicSuggestion(null)
     } catch (err) { setError(err as Error) }
@@ -708,22 +703,24 @@ export function Review() {
                     <input type="checkbox" checked={musicEnabled} onChange={(event) => setMusicEnabled(event.target.checked)} className="accent-violet-500" />
                     Add background music to this clip
                   </label>
-                  <label className="mt-3 block text-xs text-ink-400">YouTube music link
-                    <div className="mt-2 flex gap-2">
-                      <input aria-label="Background music YouTube URL" type="url" value={musicUrl} onChange={(event) => { setMusicUrl(event.target.value); setMusicSource(null); setMusicSourceId('') }} placeholder="https://youtu.be/..." className="field min-w-0 flex-1 text-sm" />
-                      <button type="button" disabled={musicImporting || !musicUrl.trim()} onClick={async () => {
-                        setMusicImporting(true)
-                        setError(null)
-                        try {
-                          const source = await api.ingestYouTube(musicUrl.trim(), undefined, undefined, true)
-                          if (!source.has_audio) throw new Error('This YouTube link did not provide an audio track.')
-                          setMusicSource(source)
-                          setMusicSourceId(source.id)
-                          setMusicEnabled(true)
-                        } catch (err) { setError(err as Error) } finally { setMusicImporting(false) }
-                      }} className="btn btn-secondary shrink-0">{musicImporting ? 'Importingâ€¦' : 'Use track'}</button>
-                    </div>
+                  <label className="mt-3 block text-xs text-ink-400">Upload an authorized audio file
+                    <input aria-label="Upload background music file" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg" disabled={musicImporting} onChange={async (event) => {
+                      const file = event.target.files?.[0]
+                      event.currentTarget.value = ""
+                      if (!file) return
+                      setMusicImporting(true)
+                      setError(null)
+                      try {
+                        const source = await api.uploadSource(file)
+                        if (!source.has_audio) throw new Error("This file has no readable audio track. Choose another audio file.")
+                        setMusicSource(source)
+                        setMusicSourceId(source.id)
+                        setMusicEnabled(true)
+                      } catch (err) { setError(err as Error) } finally { setMusicImporting(false) }
+                    }} className="mt-2 block w-full text-xs text-ink-400 file:mr-3 file:rounded-md file:border-0 file:bg-violet-500/15 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-violet-200" />
                   </label>
+                  {musicImporting && <p className="mt-2 text-[11px] text-violet-200">Importing and checking soundtrack...</p>}
+                  {!musicSource && <p className="mt-2 text-[11px] leading-5 text-amber-200/80">Use a track file you own or are licensed to publish. YouTube music links cannot be imported here.</p>}
                   {musicSource && <>
                     <p className="mt-2 truncate text-[11px] text-emerald-300">Ready Â· {musicSource.title} Â· {formatDuration(musicSource.duration_s)}</p>
                     <audio className="mt-3 h-9 w-full" controls preload="metadata" src={api.sourceMediaUrl(musicSource.id)} />

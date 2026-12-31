@@ -67,7 +67,7 @@ def _model_load_error(exc: Exception, device: str, compute_type: str) -> Transcr
         return TranscriptionError(
             f"This device does not support the '{compute_type}' compute type.\n"
             f"Supported on {device}: {options}.\n\n"
-            "Clear whisper.compute_type in config.json to let AutoClip choose, "
+            "Clear whisper.compute_type in config.json to let StomstunnerStudio choose, "
             "or set it to one of the supported values."
         )
 
@@ -75,11 +75,26 @@ def _model_load_error(exc: Exception, device: str, compute_type: str) -> Transcr
         return TranscriptionError(
             f"Could not load Whisper on the GPU: {message}\n\n"
             "This is a missing CUDA runtime library. Install it with "
-            "`uv pip install 'autoclip[gpu]'`, then retry — the job resumes "
+            "`uv pip install 'stomstunnerstudio[gpu]'`, then retry — the job resumes "
             "from this stage."
         )
 
     return TranscriptionError(f"Could not load the Whisper model: {message}")
+
+
+def _whisper_import_error(exc: ImportError) -> TranscriptionError:
+    """Explain whether faster-whisper itself or one of its dependencies failed."""
+    missing = getattr(exc, "name", None)
+    if missing == "faster_whisper":
+        return TranscriptionError(
+            "faster-whisper is not installed. Run `stomstunnerstudio doctor` for details."
+        )
+    dependency = f" ({missing})" if missing else ""
+    return TranscriptionError(
+        "faster-whisper is installed, but one of its dependencies could not be imported"
+        f"{dependency}: {exc}. Run `stomstunnerstudio doctor` to check the environment, "
+        "then reinstall the broken dependency in the StomstunnerStudio environment."
+    )
 
 
 def transcribe(
@@ -106,10 +121,8 @@ def transcribe(
 
     try:
         from faster_whisper import WhisperModel
-    except ImportError as exc:  # pragma: no cover - faster-whisper is a core dep
-        raise TranscriptionError(
-            "faster-whisper is not installed. Run `autoclip doctor` for details."
-        ) from exc
+    except ImportError as exc:  # pragma: no cover - exercised by helper tests
+        raise _whisper_import_error(exc) from exc
 
     device, compute_type = resolve_compute(settings)
     log.info(
@@ -213,14 +226,14 @@ def diarize(
     if pipeline_cls is None:
         log.warning(
             "WhisperX is not installed; skipping diarization. "
-            "Install it with `uv pip install 'autoclip[diarization]'`."
+            "Install it with `uv pip install 'stomstunnerstudio[diarization]'`."
         )
         return transcript
 
     if not hf_token:
         log.warning(
             "Diarization needs a HuggingFace token. Set one with "
-            "`autoclip config set-secret huggingface_token`, and accept the pyannote "
+            "`stomstunnerstudio config set-secret huggingface_token`, and accept the pyannote "
             "model licences on huggingface.co. Continuing without speaker labels."
         )
         return transcript

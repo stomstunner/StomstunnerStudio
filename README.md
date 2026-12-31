@@ -2,21 +2,21 @@
 
 **Open-source, local-first AI video clipper.** Long video in → ranked, caption-burned, speaker-tracked 9:16 clips out.
 
-[![CI](https://github.com/artbyjazi/autoclip/actions/workflows/ci.yml/badge.svg)](https://github.com/artbyjazi/autoclip/actions/workflows/ci.yml)
+[![CI](https://github.com/stomstunner/StomstunnerStudio/actions/workflows/ci.yml/badge.svg)](https://github.com/stomstunner/StomstunnerStudio/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.11 | 3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue.svg)](https://www.python.org/)
 
-Paste a YouTube link or drop a file. AutoClip transcribes it, uses an LLM to find the moments worth clipping, reframes them to vertical while tracking whoever is speaking, burns in animated captions, and exports platform-ready MP4s.
+Paste a YouTube link or drop a file. StomstunnerStudio transcribes it, uses an LLM to find the moments worth clipping, reframes them to vertical while tracking whoever is speaking, burns in animated captions, and exports platform-ready MP4s.
 
 The clip workflow needs no account and runs on your machine. Optional publishing
 uses Zernio: after you approve a post, the selected exported MP4 is uploaded to
-Zernio for delivery. No uploads to AutoClip's authors, no watermarks, no subscription.
+Zernio for delivery. No uploads to StomstunnerStudio's authors, no watermarks, no subscription.
 
 ---
 
 ## Why this exists
 
-Existing open-source clippers stop at "works on my machine" — no UI, janky reframing, ugly captions. AutoClip ships the whole loop: ingest → clips → review → export.
+Existing open-source clippers stop at "works on my machine" — no UI, janky reframing, ugly captions. StomstunnerStudio ships the whole loop: ingest → clips → review → export.
 
 Two ways to run it:
 
@@ -29,7 +29,7 @@ Only transcript *text* is sent to an AI provider — never video or audio. With 
 
 Working end to end: ingest, transcription, highlight detection across four providers, speaker-tracked reframing, four caption styles, export at three aspect ratios, and the full review UI. Verified on real footage — see [what "verified" means](#what-has-and-hasnt-been-verified).
 
-Pre-1.0. The reframe quality bar hasn't been validated against a fixed golden set yet, which is the gate for tagging v0.1.0.
+Pre-1.0. The reframe quality bar hasn't been validated against a fixed golden set yet; version 0.2.0 remains an early release.
 
 ## Requirements
 
@@ -40,7 +40,7 @@ Pre-1.0. The reframe quality bar hasn't been validated against a fixed golden se
 | **Node** | 20+, to build the UI. Not needed at runtime. |
 | **GPU** | Optional. NVIDIA or Apple Silicon speeds up transcription several-fold; CPU works, just slower. |
 
-`autoclip doctor` checks all of this and tells you exactly what to fix. Run it before anything else.
+`stomstunnerstudio doctor` checks all of this and tells you exactly what to fix. Run it before anything else.
 
 ### Installing ffmpeg correctly
 
@@ -71,11 +71,11 @@ sudo apt install ffmpeg
 Windows par Hinglish mein step-by-step setup aur daily start ke liye [START_HERE.md](START_HERE.md) dekhein.
 
 ```bash
-git clone https://github.com/artbyjazi/autoclip.git
+git clone https://github.com/stomstunner/StomstunnerStudio.git
 ```
 
 ```bash
-cd autoclip && uv venv --python 3.11 && uv pip install -e ".[dev]"
+cd StomstunnerStudio && uv venv --python 3.11 && uv pip install -e ".[dev]"
 ```
 
 ```bash
@@ -83,11 +83,11 @@ cd frontend && npm install && npm run build && cd ..
 ```
 
 ```bash
-autoclip doctor
+stomstunnerstudio doctor
 ```
 
 ```bash
-autoclip serve
+stomstunnerstudio serve
 ```
 
 That opens `http://localhost:8000`. If you don't use [uv](https://docs.astral.sh/uv/), a plain `python -m venv .venv` and `pip install -e ".[dev]"` works the same way.
@@ -97,10 +97,10 @@ That opens `http://localhost:8000`. If you don't use [uv](https://docs.astral.sh
 Clip selection needs a language model. Either paste a key in **Settings → Keys**, or:
 
 ```bash
-autoclip config set-secret anthropic
+stomstunnerstudio config set-secret anthropic
 ```
 
-Keys go into your OS keyring — Credential Manager, Keychain, or Secret Service — never into a config file. If no keyring backend exists, AutoClip falls back to a file **and says so**, in the UI and in `doctor`.
+Keys go into your OS keyring — Credential Manager, Keychain, or Secret Service — never into a config file. If no keyring backend exists, StomstunnerStudio falls back to a file **and says so**, in the UI and in `doctor`.
 
 For a fully local setup, install [Ollama](https://ollama.com) and pull a model instead:
 
@@ -130,7 +130,7 @@ limits, or fees are controlled by Zernio and the platform.
 uv pip install -e ".[gpu]"
 ```
 
-CUDA runtime libraries for NVIDIA GPUs. Install these if `doctor` reports that CTranslate2 can't see your GPU — pip puts them somewhere the OS loader doesn't search, and AutoClip registers the location itself. On macOS this deliberately installs nothing: there's no CUDA there, and Apple Silicon takes the CPU path.
+CUDA runtime libraries for NVIDIA GPUs. Install these if `doctor` reports that CTranslate2 can't see your GPU — pip puts them somewhere the OS loader doesn't search, and StomstunnerStudio registers the location itself. On macOS this deliberately installs nothing: there's no CUDA there, and Apple Silicon takes the CPU path.
 
 ```bash
 uv pip install -e ".[diarization]"
@@ -156,14 +156,14 @@ Everything the UI does is also on the CLI:
 
 | command | does |
 |---|---|
-| `autoclip doctor` | check this machine and explain what's missing |
-| `autoclip serve` | start the web app |
-| `autoclip clip <url\|file>` | run the whole pipeline and export |
-| `autoclip jobs` | list recent jobs |
-| `autoclip providers` | check which providers are reachable |
-| `autoclip styles` | list caption presets |
-| `autoclip config show` | print settings |
-| `autoclip update-ytdlp` | update yt-dlp after a YouTube change |
+| `stomstunnerstudio doctor` | check this machine and explain what's missing |
+| `stomstunnerstudio serve` | start the web app |
+| `stomstunnerstudio clip <url\|file>` | run the whole pipeline and export |
+| `stomstunnerstudio jobs` | list recent jobs |
+| `stomstunnerstudio providers` | check which providers are reachable |
+| `stomstunnerstudio styles` | list caption presets |
+| `stomstunnerstudio config show` | print settings |
+| `stomstunnerstudio update-ytdlp` | update yt-dlp after a YouTube change |
 
 ### Caption styles
 
@@ -180,25 +180,25 @@ Fonts are bundled under the SIL Open Font License, so nothing is fetched at runt
 
 Everything here is a real failure hit during development, not hypothetical.
 
-**`autoclip doctor` says Python is wrong.** You're on 3.13. MediaPipe has no wheels for it. `uv venv --python 3.11`.
+**`stomstunnerstudio doctor` says Python is wrong.** You're on 3.13. MediaPipe has no wheels for it. `uv venv --python 3.11`.
 
-**Transcription fails with "Library cublas64_12.dll is not found".** The CUDA runtime libraries aren't installed. `uv pip install -e ".[gpu]"`. AutoClip registers their location itself — pip installs them somewhere the OS loader doesn't search, which is why the error is so unhelpful.
+**Transcription fails with "Library cublas64_12.dll is not found".** The CUDA runtime libraries aren't installed. `uv pip install -e ".[gpu]"`. StomstunnerStudio registers their location itself — pip installs them somewhere the OS loader doesn't search, which is why the error is so unhelpful.
 
-**Windows closes during transcription with an access violation in `MSVCP140.dll`.** Reinstall the project dependencies with `uv pip install -e ".[dev]"`. On Windows, AutoClip installs a recent MSVC runtime into the virtual environment so native inference wheels don't depend on an outdated system copy.
+**Windows closes during transcription with an access violation in `MSVCP140.dll`.** Reinstall the project dependencies with `uv pip install -e ".[dev]"`. On Windows, StomstunnerStudio installs a recent MSVC runtime into the virtual environment so native inference wheels don't depend on an outdated system copy.
 
-**"Requested int8_float16 compute type, but the target device does not support..."** Clear `whisper.compute_type` in `~/.autoclip/config.json` and let AutoClip choose. It queries the backend for what's actually supported rather than guessing from your GPU model.
+**"Requested int8_float16 compute type, but the target device does not support..."** Clear `whisper.compute_type` in `~/.stomstunnerstudio/config.json` and let StomstunnerStudio choose. It queries the backend for what's actually supported rather than guessing from your GPU model.
 
 **Captions don't appear in exports, or ffmpeg says "No such filter: ass".** Your ffmpeg has no libass. `doctor` reports this and prints the right command for your platform. On macOS that means `brew install ffmpeg-full`, not `brew install ffmpeg`; on Windows the full Gyan build, not "essentials".
 
 **YouTube downloads fail with a bot check.** As of 2026, YouTube blocks most anonymous downloads and proof-of-origin tokens no longer clear it. Set **Settings → Ingest → cookies from browser** to a browser you're signed into, and **close that browser** first — it locks its cookie database while running. Uploading a file always works and needs none of this.
 
-**Exports are slower than expected.** Check `doctor` for GPU encoding. A build can list `h264_nvenc` and still be unusable if your driver is older than the NVENC API it was compiled against; AutoClip probes this and falls back to CPU encoding, which is identical quality and just slower.
+**Exports are slower than expected.** Check `doctor` for GPU encoding. A build can list `h264_nvenc` and still be unusable if your driver is older than the NVENC API it was compiled against; StomstunnerStudio probes this and falls back to CPU encoding, which is identical quality and just slower.
 
-**Progress appears to pause at 55%.** The percentage alone does not identify the stage. If the job says **Reframe**, CPU face and shot analysis can take a while. If a highlight provider returns no usable clips, AutoClip now quickly ranks sentence-bounded transcript clips locally instead of waiting through long rate-limit retries. You can also choose **Manual edit** beside the URL field; transcription and AI clipping continue, then the manual editor opens with transcript captions when the transcript is ready. Automatic highlight detection remains the primary path.
+**Progress appears to pause at 55%.** The percentage alone does not identify the stage. If the job says **Reframe**, CPU face and shot analysis can take a while. If a highlight provider returns no usable clips, StomstunnerStudio now quickly ranks sentence-bounded transcript clips locally instead of waiting through long rate-limit retries. You can also choose **Manual edit** beside the URL field; transcription and AI clipping continue, then the manual editor opens with transcript captions when the transcript is ready. Automatic highlight detection remains the primary path.
 
-**Browser console shows `ws://127.0.0.1:5500/...` from `reload.js`.** This is VS Code Live Server's browser reload client, not AutoClip. Stop Live Server / its **Go Live** session and open the app directly at `http://127.0.0.1:8000`.
+**Browser console shows `ws://127.0.0.1:5500/...` from `reload.js`.** This is VS Code Live Server's browser reload client, not StomstunnerStudio. Stop Live Server / its **Go Live** session and open the app directly at `http://127.0.0.1:8000`.
 
-**No sound in the review player.** Click **Test audio** under the player. It measures the actual signal leaving the video element and tells you whether the problem is in AutoClip or between your browser and your speakers.
+**No sound in the review player.** Click **Test audio** under the player. It measures the actual signal leaving the video element and tells you whether the problem is in StomstunnerStudio or between your browser and your speakers.
 
 ## How it works
 
@@ -206,7 +206,7 @@ Everything here is a real failure hit during development, not hypothetical.
 ingest → prepare → transcribe → highlights → reframe → captions → export
 ```
 
-Each stage writes artifacts to `~/.autoclip/work/{job_id}/`, so a retry resumes at the stage that failed rather than starting over. Two decisions carry most of the design:
+Each stage writes artifacts to `~/.stomstunnerstudio/work/{job_id}/`, so a retry resumes at the stage that failed rather than starting over. Two decisions carry most of the design:
 
 **Highlight detection returns word indices, not timestamps.** Models are unreliable at arithmetic and completely reliable at copying a number they can see. Timing is looked up from measured word timings afterwards.
 
@@ -219,10 +219,10 @@ Each stage writes artifacts to `~/.autoclip/work/{job_id}/`, so a retry resumes 
 **Has been:** the full pipeline on real talking-head footage, asserted end to end — 1080×1920 h264/yuv420p output, AAC at −14 LUFS, crop segments tiling each clip without gaps, captions burned in, framing correctly following a cut to a second speaker. Run it yourself:
 
 ```bash
-AUTOCLIP_E2E_MEDIA=/path/to/clip.mp4 pytest -m e2e
+STOMSTUNNERSTUDIO_E2E_MEDIA=/path/to/clip.mp4 pytest -m e2e
 ```
 
-**Hasn't been:** the §6.4 reframe acceptance bar — no visible jitter, no cut-off faces, speaker on screen ≥95% of speaking time — against a fixed three-video golden set. The mechanics have unit coverage, but "looks right on footage I picked" isn't the bar. This is the gate for v0.1.0.
+**Hasn't been:** the §6.4 reframe acceptance bar — no visible jitter, no cut-off faces, speaker on screen ≥95% of speaking time — against a fixed three-video golden set. The mechanics have unit coverage, but "looks right on footage I picked" isn't the bar. This remains a pre-1.0 release limitation.
 
 Also unverified: whether the clip *picks* are good. That's a judgement call about your material and your model, and no test settles it.
 
@@ -230,7 +230,7 @@ Also unverified: whether the clip *picks* are good. That's a judgement call abou
 
 Deliberate, not oversights:
 
-- **No direct posting** to TikTok/Instagram/YouTube. Their APIs are approval-gated; AutoClip exports files.
+- **No direct platform passwords or credentials.** Publishing uses authorized account connections through the configured publishing provider.
 - **No cloud version, no accounts, no telemetry.**
 - **No timeline editor** beyond trim handles and caption edits.
 - **No DRM circumvention**, ever.
@@ -241,7 +241,7 @@ Prompts and caption styles are the highest-leverage places to start, and neither
 
 ## Legal
 
-AutoClip bundles [yt-dlp](https://github.com/yt-dlp/yt-dlp). **Only download content you own or have the rights to process.** AutoClip contains no workarounds for DRM or paywalled content and never will.
+StomstunnerStudio bundles [yt-dlp](https://github.com/yt-dlp/yt-dlp). **Only download content you own or have the rights to process.** StomstunnerStudio contains no workarounds for DRM or paywalled content and never will.
 
 ## License
 

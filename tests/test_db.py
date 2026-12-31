@@ -75,7 +75,7 @@ def test_newer_schema_version_is_refused(initialised_db: int) -> None:
     with db.connection() as conn:
         conn.execute(f"PRAGMA user_version = {db.SCHEMA_VERSION + 5}")
 
-    with pytest.raises(RuntimeError, match="newer than this AutoClip build"):
+    with pytest.raises(RuntimeError, match="newer than this StomstunnerStudio build"):
         db.init()
 
 

@@ -244,21 +244,21 @@ def _translate_ytdlp_error(exc: Exception, settings: IngestSettings) -> IngestEr
                 "cookies from — in Settings, or via config.json's "
                 '`ingest.cookies_from_browser` (e.g. "chrome", "firefox", "edge"). '
                 "You must be signed in to YouTube in that browser, and it must be closed "
-                "while AutoClip downloads."
+                "while StomstunnerStudio downloads."
             )
         return IngestError("YouTube blocked this download with a bot check.", hint=hint)
 
     if "private video" in message or "members-only" in message:
         return IngestError(
             "This video is private or members-only.",
-            hint="AutoClip only downloads content you can access and have the rights to use.",
+            hint="StomstunnerStudio only downloads content you can access and have the rights to use.",
         )
     if "unavailable" in message or "removed" in message:
         return IngestError("This video is unavailable or has been removed.")
     if "drm" in message:
         return IngestError(
             "This content is DRM-protected.",
-            hint="AutoClip does not and will not circumvent DRM.",
+            hint="StomstunnerStudio does not and will not circumvent DRM.",
         )
     if "ffmpeg is not installed" in message or "ffmpeg not found" in message:
         return IngestError(
@@ -269,11 +269,28 @@ def _translate_ytdlp_error(exc: Exception, settings: IngestSettings) -> IngestEr
             ),
         )
 
+    if "403" in message or "forbidden" in message:
+        if settings.cookies_from_browser:
+            hint = (
+                f"YouTube still refused the download with browser cookies from "
+                f"{settings.cookies_from_browser}. Sign in to YouTube in that browser, "
+                "close it fully, then retry. Some videos block downloads even with cookies."
+            )
+        else:
+            hint = (
+                "YouTube is refusing this download. In Settings, choose the browser you "
+                "are signed in to under “YouTube cookies from”, then close that browser "
+                "fully before retrying. If yt-dlp is outdated, run "
+                "`stomstunnerstudio update-ytdlp` from the app's virtual environment. "
+                "Some videos cannot be downloaded even with cookies."
+            )
+        return IngestError("YouTube refused this download (HTTP 403 Forbidden).", hint=hint)
+
     return IngestError(
-        "yt-dlp could not download this video.",
+        "yt-dlp could not download this media.",
         hint=(
             "YouTube changes frequently and yt-dlp is updated often. Try "
-            "`autoclip update-ytdlp` to pull the latest version.\n\n"
+            "`stomstunnerstudio update-ytdlp` to pull the latest version.\n\n"
             f"Original error: {exc}"
         ),
     )
@@ -295,7 +312,7 @@ def _find_downloaded_file(directory: Path) -> Path | None:
 
 
 def ingest_file(path: Path, *, move: bool = False, title: str | None = None) -> Source:
-    """Register a local file as a source, copying it into AutoClip's media store.
+    """Register a local file as a source, copying it into StomstunnerStudio's media store.
 
     Copying rather than referencing in place means a job stays reproducible even
     if the user moves or deletes the original.
@@ -363,7 +380,7 @@ def _probe_and_validate(path: Path) -> ffmpeg.MediaInfo:
         raise IngestError(
             f"{path.name} has no audio track.",
             hint=(
-                "AutoClip finds clips by transcribing speech, so a file with no audio "
+                "StomstunnerStudio finds clips by transcribing speech, so a file with no audio "
                 "has nothing to work from."
             ),
         )

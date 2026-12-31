@@ -205,7 +205,7 @@ export interface CropSegment {
   fit: boolean
 }
 
-/** Mirrors autoclip.pipeline.reframe.croppath.CropPath. */
+/** Mirrors the backend crop-path data shape. */
 export interface CropPath {
   source_width: number
   source_height: number
@@ -270,6 +270,8 @@ export interface Settings {
     enabled: boolean
     mode: 'review' | 'auto_publish'
     account_ids: string[]
+    routing_mode: 'all_selected' | 'random_one' | 'match_category'
+    category_routes: Record<string, string[]>
     rights_confirmed: boolean
   }
   insecure_secret_storage: boolean

@@ -22,7 +22,7 @@ from fastapi.testclient import TestClient
 
 
 @pytest.fixture
-def client(autoclip_home, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+def client(stomstunnerstudio_home, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     # The background worker is off here so queued jobs stay queued: these tests
     # are about the HTTP contract, and a worker racing to pick jobs up would
     # make every status assertion flaky. The worker has its own tests.
@@ -455,7 +455,7 @@ class TestClips:
         assert [clip.rank for clip in clips] == [1, 2]
 
     def test_delete_export_removes_local_file_and_record(
-        self, client: TestClient, job_with_clips: Job, autoclip_home
+        self, client: TestClient, job_with_clips: Job, stomstunnerstudio_home
     ) -> None:
         from autoclip import paths
 
@@ -559,7 +559,7 @@ class TestClips:
         assert len(body["segments"]) == 1
 
     def test_crop_path_is_served_when_present(
-        self, client: TestClient, job_with_clips: Job, autoclip_home
+        self, client: TestClient, job_with_clips: Job, stomstunnerstudio_home
     ) -> None:
         from autoclip.pipeline.reframe.croppath import centre_crop
         from autoclip.pipeline.runner import JobWorkspace
@@ -668,7 +668,7 @@ class TestSecretsNeverLeak:
         assert "DEADBEEF" not in payload
 
     def test_config_file_has_no_secrets_when_keyring_works(
-        self, client: TestClient, fake_keyring, autoclip_home
+        self, client: TestClient, fake_keyring, stomstunnerstudio_home
     ) -> None:
         client.put("/api/settings/secrets", json={"key": "anthropic", "value": "sk-DEADBEEF"})
         client.put("/api/settings", json={"whisper": {"model": "medium"}})

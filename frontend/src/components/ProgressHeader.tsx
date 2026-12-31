@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom'
 
 import { useJobStream } from '../useJobStream'
 
-/** Stage order and labels, mirroring autoclip.pipeline.Stage. Used for the
+/** Stage order and labels, mirroring the backend pipeline stage model. Used for the
  *  friendly stage name shown next to the percent. */
 const STAGE_LABELS: Record<string, string> = {
   prepare: 'Prepare',

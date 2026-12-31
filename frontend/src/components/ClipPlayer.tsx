@@ -2,9 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { formatTimecode, type CaptionStyle, type CropPath, type Word } from '../api'
 
-const VOLUME_KEY = 'autoclip.volume'
+const VOLUME_KEY = 'stomstunnerstudio.volume'
+const LEGACY_VOLUME_KEY = 'autoclip.volume'
 
-/** Output shapes, matching autoclip.pipeline.export.RATIOS. */
+/** Output shapes, matching the export ratio options. */
 const ASPECTS: Record<string, [number, number]> = {
   '9:16': [9, 16],
   '1:1': [1, 1],
@@ -15,7 +16,7 @@ const ASPECTS: Record<string, [number, number]> = {
 const MAX_HEIGHT_VH = 62
 
 function readStoredVolume(): number {
-  const stored = Number(window.localStorage.getItem(VOLUME_KEY))
+  const stored = Number(window.localStorage.getItem(VOLUME_KEY) ?? window.localStorage.getItem(LEGACY_VOLUME_KEY))
   return Number.isFinite(stored) && stored > 0 && stored <= 1 ? stored : 1
 }
 

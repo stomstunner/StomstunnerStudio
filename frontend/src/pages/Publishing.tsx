@@ -30,7 +30,7 @@ export function Publishing() {
   const [jobs, setJobs] = useState<Job[]>([])
   const [clipsByJob, setClipsByJob] = useState<Record<string, Clip[]>>({})
   const [queue, setQueue] = useState<PublishingJob[]>([])
-  const [automation, setAutomation] = useState<Settings['automation']>({ enabled: false, mode: 'review', account_ids: [], rights_confirmed: false })
+  const [automation, setAutomation] = useState<Settings['automation']>({ enabled: false, mode: 'review', account_ids: [], routing_mode: 'all_selected', category_routes: {}, rights_confirmed: false })
   const [analytics, setAnalytics] = useState<{ totals: Record<string, number>; posts_tracked: number; snapshots: Array<{ publishing_job_id: string; title: string; platform: string; account_name: string; views: number | null; likes: number | null; comments: number | null; shares: number | null; reach: number | null; fetched_at: string }> } | null>(null)
   const [automationRuns, setAutomationRuns] = useState<Array<{ id: string; job_id: string; clip_id: string; title: string; status: string; detail: string; updated_at: string }>>([])
   const [exportQuality, setExportQuality] = useState<{ status: string; checks: Array<{ name: string; passed: boolean; detail: string }> } | null>(null)

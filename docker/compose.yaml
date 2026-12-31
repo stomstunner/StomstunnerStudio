@@ -1,14 +1,14 @@
-name: autoclip
+name: stomstunnerstudio
 
 services:
-  autoclip:
+  stomstunnerstudio:
     build:
       context: ..
       dockerfile: docker/Dockerfile
       target: base
-    image: autoclip:latest
+    image: stomstunnerstudio:latest
     ports:
-      # Bound to loopback: AutoClip has no authentication, so it must not be
+      # Bound to loopback: StomstunnerStudio has no authentication, so it must not be
       # reachable from the network by default. Change to "8000:8000" only on a
       # network you trust.
       - '127.0.0.1:8000:8000'
@@ -27,7 +27,7 @@ services:
       context: ..
       dockerfile: docker/Dockerfile
       target: gpu
-    image: autoclip:gpu
+    image: stomstunnerstudio:gpu
     ports:
       - '127.0.0.1:8000:8000'
     volumes:

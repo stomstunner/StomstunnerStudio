@@ -5,7 +5,7 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
-    // Built into the Python package so `pip install autoclip` ships the UI —
+    // Built into the Python package so `pip install stomstunnerstudio` ships the UI —
     // the wheel only includes backend/autoclip, and FastAPI serves it from there.
     outDir: '../backend/autoclip/static',
     emptyOutDir: true,

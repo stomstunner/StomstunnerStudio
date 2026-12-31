@@ -19,7 +19,7 @@ Ye guide is project ko local Windows computer par run karne ke liye hai.
 PowerShell kholen aur project folder open karein:
 
 ```powershell
-cd "$env:USERPROFILE\Desktop\StomstunnerStudio\autoclip"
+cd "$env:USERPROFILE\Desktop\StomstunnerStudio\stomstunnerstudio"
 ```
 
 ## 2. Python 3.11 install aur virtual environment banayein
@@ -113,7 +113,7 @@ http://localhost:5173
 Project folder aur virtual environment mein rehkar:
 
 ```powershell
-autoclip doctor
+stomstunnerstudio doctor
 ```
 
 Doctor check karega:
@@ -130,7 +130,7 @@ Doctor ki saari warnings ya errors fix karne ke baad next step chalayein.
 ## 7. StomstunnerStudio website start karein
 
 ```powershell
-autoclip serve
+stomstunnerstudio serve
 ```
 
 Website normally automatically browser mein khul jati hai:
@@ -204,7 +204,7 @@ Ollama ko alag terminal mein start karein, agar woh pehle se run nahi ho raha. U
 Poora setup aik baar ke liye:
 
 ```powershell
-cd "$env:USERPROFILE\Desktop\StomstunnerStudio\autoclip"
+cd "$env:USERPROFILE\Desktop\StomstunnerStudio\stomstunnerstudio"
 
 uv python install 3.11
 uv venv --python 3.11
@@ -219,23 +219,23 @@ cd ..
 
 ollama pull llama3.2:3b
 
-autoclip doctor
-autoclip serve
+stomstunnerstudio doctor
+stomstunnerstudio serve
 ```
 
 Daily normal run ke liye virtual environment activate karna hoga:
 
 ```powershell
-cd "$env:USERPROFILE\Desktop\StomstunnerStudio\autoclip"
+cd "$env:USERPROFILE\Desktop\StomstunnerStudio\stomstunnerstudio"
 .\.venv\Scripts\Activate.ps1
-autoclip serve
+stomstunnerstudio serve
 ```
 
 Agar Ollama service run nahi ho rahi, to `ollama serve` ko alag terminal mein chalakar khula rakhein.
 
 ## Common troubleshooting
 
-### `autoclip` command not found
+### `stomstunnerstudio` command not found
 
 Virtual environment activate karein:
 
@@ -284,5 +284,5 @@ cd frontend
 npm install
 npm run build
 cd ..
-autoclip serve
+stomstunnerstudio serve
 ```

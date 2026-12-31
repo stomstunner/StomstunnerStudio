@@ -23,7 +23,8 @@ port, with a pipeline that turns long video into short clips.
    └───────────────────────────────────────────────────────────────────┘
                                      │
                      ┌───────────────▼──────────────────────┐
-                     │ SQLite (~/.autoclip/autoclip.db)   │
+                     │ SQLite (~/.stomstunnerstudio/      │
+                     │        stomstunnerstudio.db)       │
                      └──────────────────────────────────────┘
 ```
 
@@ -32,7 +33,7 @@ port, with a pipeline that turns long video into short clips.
 StomstunnerStudio is a local tool used by one person at a time. A queue broker, a worker
 fleet, and a separate frontend server would each add an install step and a
 failure mode in exchange for concurrency nobody needs. The whole thing is
-`pip install autoclip && autoclip serve`.
+`pip install stomstunnerstudio && stomstunnerstudio serve`.
 
 The same reasoning drives the FIFO queue: transcription, face detection, and
 encoding each want the entire GPU. Running two jobs at once on a 6 GB card makes
@@ -44,7 +45,7 @@ both slower than running them in sequence.
 backend/autoclip/
 ├── app.py            FastAPI application and static serving
 ├── cli.py            Typer CLI — doctor, clip, serve, config
-├── paths.py          artifact layout under AUTOCLIP_HOME
+├── paths.py          artifact layout under STOMSTUNNERSTUDIO_HOME
 ├── config.py         settings + OS-keyring secrets
 ├── system.py         environment probing (ffmpeg, GPU, deps)
 ├── models.py         ML model bundle download and cache
@@ -122,7 +123,7 @@ Two checks look redundant and are not:
   can require a newer NVENC API than the installed driver provides, and that
   also only surfaces mid-render.
 
-Both are probed functionally, and `autoclip doctor` reports what it actually
+Both are probed functionally, and `stomstunnerstudio doctor` reports what it actually
 tried.
 
 ### Compute type follows the hardware

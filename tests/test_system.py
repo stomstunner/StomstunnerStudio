@@ -142,6 +142,23 @@ class TestComputeTypeOverride:
         assert resolve_compute(self._settings("float16"), gpu) == ("cuda", "float16")
 
 
+class TestWhisperImportDiagnostics:
+    def test_missing_top_level_package_says_not_installed(self) -> None:
+        from autoclip.pipeline.transcribe import _whisper_import_error
+
+        error = _whisper_import_error(ModuleNotFoundError("missing", name="faster_whisper"))
+
+        assert "faster-whisper is not installed" in str(error)
+
+    def test_missing_transitive_dependency_is_not_mislabeled(self) -> None:
+        from autoclip.pipeline.transcribe import _whisper_import_error
+
+        error = _whisper_import_error(ModuleNotFoundError("missing", name="av.about"))
+
+        assert "installed, but one of its dependencies" in str(error)
+        assert "av.about" in str(error)
+
+
 class TestFFmpegUsability:
     def _complete(self, **overrides) -> FFmpegInfo:
         defaults = {

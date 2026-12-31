@@ -344,7 +344,7 @@ def best_music_offset(path: Path, clip_duration_s: float) -> float:
 
         scores = 0.55 * normalized(rms) + 0.30 * normalized(onset) + 0.15 * normalized(upper)
         return float(starts[int(np.argmax(scores))] / 1000.0)
-    except (OSError, subprocess.CalledProcessError, ValueError) as exc:
+    except (OSError, subprocess.CalledProcessError, ValueError, ffmpeg.FFmpegError) as exc:
         log.warning("Could not auto-select a music section from %s: %s", path, exc)
         return 0.0
 

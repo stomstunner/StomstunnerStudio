@@ -52,8 +52,8 @@ export function Ingest() {
   const [presetName, setPresetName] = useState('')
   const [selectedPreset, setSelectedPreset] = useState('')
   const [showPresetSave, setShowPresetSave] = useState(false)
-  const [musicUrl, setMusicUrl] = useState('')
   const [musicSourceId, setMusicSourceId] = useState('')
+  const [musicBusy, setMusicBusy] = useState(false)
   const [overrides, setOverrides] = useState<JobSettingsOverrides>({})
   const [advancedOpen, setAdvancedOpen] = useState(false)
   const [mode, setMode] = useState<'auto' | 'manual' | 'live'>('auto')
@@ -77,21 +77,24 @@ export function Ingest() {
     if (!overrides.music_enabled) return undefined
     if (overrides.background_music_source_id) return overrides.background_music_source_id
     if (musicSourceId) return musicSourceId
-    if (!musicUrl.trim()) throw new Error('Background music is on. Paste a YouTube music link first.')
-    const ingestId = `music-${crypto.randomUUID()}`
-    setIngestProgress({ stage: 'Importing background audio from YouTube', percent: 0, downloaded: 0, total: 0, error: null })
-    const poll = window.setInterval(() => {
-      void api.getIngestProgress(ingestId).then(setIngestProgress).catch(() => undefined)
-    }, 500)
+    throw new Error('Choose an audio file you have permission to publish as background music.')
+  }, [musicSourceId, overrides.background_music_source_id, overrides.music_enabled])
+
+  const uploadMusic = async (file?: File) => {
+    if (!file) return
+    setMusicBusy(true)
+    setError(null)
     try {
-      const source = await api.ingestYouTube(musicUrl.trim(), undefined, ingestId, true)
+      const source = await api.uploadSource(file)
+      if (!source.has_audio) throw new Error('This file has no readable audio track. Choose an MP3, WAV, M4A, AAC, FLAC or other supported audio file.')
       setMusicSourceId(source.id)
-      return source.id
+      setOverrides((current) => ({ ...current, music_enabled: true, background_music_source_id: source.id, music_auto_pick: true }))
+    } catch (err) {
+      setError(err as Error)
     } finally {
-      window.clearInterval(poll)
-      setIngestProgress(null)
+      setMusicBusy(false)
     }
-  }, [musicSourceId, musicUrl, overrides.background_music_source_id, overrides.music_enabled])
+  }
 
   const start = useCallback(
     async (
@@ -302,10 +305,15 @@ export function Ingest() {
               <input type="checkbox" checked={overrides.music_enabled ?? false} onChange={(event) => setOverrides((current) => ({ ...current, music_enabled: event.target.checked }))} className="accent-violet-500" />
               Optional background music for this video
             </label>
-            {overrides.music_enabled && <label className="mt-3 block text-xs text-zinc-400">Music YouTube link
-              <input type="url" value={musicUrl} onChange={(event) => { setMusicUrl(event.target.value); setMusicSourceId(''); setOverrides((current) => ({ ...current, background_music_source_id: undefined })) }} placeholder="Paste a second YouTube link for music" className="mt-2 w-full rounded-lg border border-white/[0.08] bg-black/25 px-3 py-2.5 text-sm text-white placeholder:text-zinc-600" />
-            </label>}
-            <p className="mt-2 text-[11px] text-zinc-500">Audio-only import; the strongest section is matched to each clip. Use music you have publishing rights for.</p>
+            {overrides.music_enabled && <div className="mt-3 rounded-lg border border-white/[0.07] bg-black/20 p-3">
+              <label className="block text-xs font-medium text-zinc-300">Choose an authorized audio file
+                <input type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg" disabled={musicBusy} onChange={(event) => { void uploadMusic(event.target.files?.[0]); event.currentTarget.value = '' }} className="mt-2 block w-full text-xs text-zinc-400 file:mr-3 file:rounded-md file:border-0 file:bg-violet-500/15 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-violet-200" />
+              </label>
+              {musicBusy && <p className="mt-2 text-[11px] text-violet-200">Importing and checking audio…</p>}
+              {musicSourceId && <div className="mt-3"><audio controls preload="none" src={api.sourceMediaUrl(musicSourceId)} className="h-9 w-full" /><button type="button" onClick={() => { setMusicSourceId(''); setOverrides((current) => ({ ...current, background_music_source_id: undefined })) }} className="mt-2 text-[11px] text-zinc-500 hover:text-white">Remove selected track</button></div>}
+              {!musicSourceId && <p className="mt-2 text-[11px] leading-5 text-amber-200/80">Upload the track file itself. The app cannot take music from a YouTube link; use audio you own or are licensed to publish.</p>}
+            </div>}
+            <p className="mt-2 text-[11px] text-zinc-500">Auto-pick finds a strong section that fits each clip, then mixes it under the original audio for export.</p>
           </div>
 
           <div className="mt-5 rounded-xl border border-violet-400/15 bg-violet-400/[0.035] p-4">
@@ -562,7 +570,7 @@ export function Ingest() {
               <input type="checkbox" checked={overrides.music_enabled ?? false} onChange={(event) => setOverrides((current) => ({ ...current, music_enabled: event.target.checked }))} className="accent-violet-500" />
               Add music under the clip audio
             </label>
-            <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">The optional music link is next to the video link above. It imports audio only and picks a section for every clip. Use audio you have permission to publish.</p>
+            <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">Upload an authorized audio file in the music panel above. StomstunnerStudio finds a strong clip-length section and mixes it into every export.</p>
             <label className="mt-4 block text-xs text-zinc-400">Music level · {overrides.music_volume ?? 20}%
               <input type="range" min="0" max="100" value={overrides.music_volume ?? 20} onChange={(event) => setOverrides((current) => ({ ...current, music_volume: Number(event.target.value) }))} className="mt-2 w-full accent-violet-500" />
             </label>

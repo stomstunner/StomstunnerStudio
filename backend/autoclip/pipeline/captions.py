@@ -339,7 +339,7 @@ def group_words(
 # ASS generation
 # --------------------------------------------------------------------------
 
-STYLE_NAME = "AutoClip"
+STYLE_NAME = "StomstunnerStudio"
 MASKED_WORDS = {
     "fuck",
     "fucking",

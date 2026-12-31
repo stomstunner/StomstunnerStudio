@@ -1,6 +1,6 @@
 """LLM provider abstraction.
 
-Highlight detection is the one place AutoClip asks a language model to make a
+Highlight detection is the one place StomstunnerStudio asks a language model to make a
 judgement call, so the interface is deliberately narrow: a window of transcript
 goes in, a validated list of clip candidates comes out.
 

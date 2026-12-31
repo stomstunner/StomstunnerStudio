@@ -25,7 +25,7 @@ frontend/.vite/
 # Regenerated from source; a release build produces it during packaging.
 backend/autoclip/static/
 
-# AutoClip runtime artifacts
+# StomstunnerStudio runtime artifacts
 .autoclip/
 *.db
 *.sqlite3

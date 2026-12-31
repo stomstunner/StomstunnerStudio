@@ -1,9 +1,9 @@
 """On-demand download and caching of ML model bundles.
 
 MediaPipe's task bundles are a few megabytes each. Fetching them on first use
-into ``~/.autoclip/models/`` keeps them out of the repository and out of the
+into ``~/.stomstunnerstudio/models/`` keeps them out of the repository and out of the
 wheel, which is the same thing Whisper does with its weights — users expect it,
-and it keeps ``pip install autoclip`` small.
+and it keeps ``pip install stomstunnerstudio`` small.
 """
 
 from __future__ import annotations

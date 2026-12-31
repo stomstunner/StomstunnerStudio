@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import random
 
 from . import config
 from .db import store
@@ -53,7 +54,22 @@ async def on_job_complete(job_id: str) -> None:
                     "Metadata generated. Review and approve before publishing.",
                 )
                 continue
-            if not policy.rights_confirmed or not policy.account_ids:
+            destinations = list(policy.account_ids)
+            if policy.routing_mode == "random_one" and destinations:
+                destinations = [random.choice(destinations)]
+            elif policy.routing_mode == "match_category":
+                category = str(metadata.category or "").strip().casefold()
+                matched = next(
+                    (
+                        account_ids
+                        for rule, account_ids in policy.category_routes.items()
+                        if rule.strip().casefold() == category
+                    ),
+                    None,
+                )
+                if matched is not None:
+                    destinations = list(matched)
+            if not policy.rights_confirmed or not destinations:
                 log.warning(
                     "Auto-publish skipped clip %s: rights or destinations are missing.", clip.id
                 )
@@ -94,21 +110,21 @@ async def on_job_complete(job_id: str) -> None:
             await queue_publishing(
                 PublishQueueIn(
                     export_id=export_record.id,
-                    account_ids=policy.account_ids,
+                    account_ids=destinations,
                     publish_now=True,
                     dry_run=False,
                     approved=True,
                 )
             )
             log.info(
-                "Auto-publish queued clip %s to %d destinations.", clip.id, len(policy.account_ids)
+                "Auto-publish queued clip %s to %d destinations.", clip.id, len(destinations)
             )
             await asyncio.to_thread(
                 store.save_automation_run,
                 job_id,
                 clip.id,
                 "publishing",
-                f"Submitted to {len(policy.account_ids)} connected destination(s).",
+                f"Submitted to {len(destinations)} connected destination(s).",
             )
         except Exception as exc:
             # Automation should never turn a successfully rendered source job

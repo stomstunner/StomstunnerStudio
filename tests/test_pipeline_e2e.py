@@ -13,7 +13,7 @@ and fails on real footage.
 
 Point it at a file to run it::
 
-    set AUTOCLIP_E2E_MEDIA=C:\\path\\to\\clip.mp4
+    set STOMSTUNNERSTUDIO_E2E_MEDIA=C:\\path\\to\\clip.mp4
     pytest -m e2e -q
 
 Use something short — a few minutes. Transcription dominates the runtime.
@@ -38,11 +38,12 @@ from autoclip.providers import ClipCandidates, DetectionConfig, LLMProvider, Pro
 
 pytestmark = [pytest.mark.slow, pytest.mark.e2e]
 
-ENV_MEDIA = "AUTOCLIP_E2E_MEDIA"
+ENV_MEDIA = "STOMSTUNNERSTUDIO_E2E_MEDIA"
+LEGACY_ENV_MEDIA = "AUTOCLIP_E2E_MEDIA"
 
 
 def media_path() -> Path:
-    raw = os.environ.get(ENV_MEDIA)
+    raw = os.environ.get(ENV_MEDIA) or os.environ.get(LEGACY_ENV_MEDIA)
     if not raw:
         pytest.skip(f"Set {ENV_MEDIA} to a media file to run the end-to-end test.")
     path = Path(raw)
@@ -118,7 +119,7 @@ class ScriptedProvider(LLMProvider):
 
 
 @pytest.fixture(scope="module", autouse=True)
-def autoclip_home(tmp_path_factory):
+def stomstunnerstudio_home(tmp_path_factory):
     """One throwaway home for the whole module.
 
     Shadows the function-scoped autouse fixture in conftest by name. Without
@@ -140,7 +141,7 @@ def autoclip_home(tmp_path_factory):
 
 
 @pytest.fixture(scope="module")
-def pipeline_result(autoclip_home):
+def pipeline_result(stomstunnerstudio_home):
     """Run the whole pipeline once; every test below inspects the result."""
     from autoclip import db
     from autoclip.pipeline import runner as runner_module

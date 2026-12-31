@@ -1,7 +1,7 @@
 """Filesystem layout for StomstunnerStudio artifacts.
 
-Everything AutoClip writes lives under a single root (``~/.autoclip`` by
-default). The root is resolved through ``AUTOCLIP_HOME`` so tests — and users
+Everything StomstunnerStudio writes lives under a single root (``~/.stomstunnerstudio`` by
+default). The root is resolved through ``STOMSTUNNERSTUDIO_HOME`` so tests — and users
 who keep media on another drive — can relocate it without touching code.
 
 Layout::
@@ -10,7 +10,7 @@ Layout::
       media/            source videos, one directory per source id
       work/<job_id>/    stage intermediates (audio, transcript, crop path)
       exports/          finished clips
-      autoclip.db       SQLite database
+      stomstunnerstudio.db SQLite database
       config.json       settings (secrets live in the OS keyring)
 """
 
@@ -22,38 +22,32 @@ from pathlib import Path
 
 log = logging.getLogger(__name__)
 
-ENV_HOME = "AUTOCLIP_HOME"
+ENV_HOME = "STOMSTUNNERSTUDIO_HOME"
+LEGACY_ENV_HOME = "AUTOCLIP_HOME"
 
-DEFAULT_DIR_NAME = ".autoclip"
+DEFAULT_DIR_NAME = ".stomstunnerstudio"
 
-#: The project was called ClipForge before release. An install that predates the
-#: rename has its media, database, and settings under the old name, and media
-#: files are far too large to copy silently — so the old directory is adopted in
-#: place when the new one doesn't exist yet.
-LEGACY_DIR_NAME = ".clipforge"
+LEGACY_DIR_NAME = ".autoclip"
+PREVIOUS_DIR_NAME = ".clipforge"
 
 
 def root() -> Path:
-    """Return the AutoClip home directory.
+    """Return the StomstunnerStudio home directory.
 
     Resolved fresh on every call rather than cached at import time, so tests
-    that patch ``AUTOCLIP_HOME`` take effect without reloading the module.
+    that patch the workspace-home environment variable take effect without reloading the module.
     """
-    override = os.environ.get(ENV_HOME)
+    override = os.environ.get(ENV_HOME) or os.environ.get(LEGACY_ENV_HOME)
     if override:
         return Path(override).expanduser().resolve()
 
     default = Path.home() / DEFAULT_DIR_NAME
     if not default.exists():
-        legacy = Path.home() / LEGACY_DIR_NAME
-        if legacy.is_dir():
-            log.info(
-                "Using the pre-rename data directory %s. Rename it to %s when "
-                "convenient; AutoClip will use whichever it finds.",
-                legacy,
-                default,
-            )
-            return legacy.resolve()
+        for name in (LEGACY_DIR_NAME, PREVIOUS_DIR_NAME):
+            legacy = Path.home() / name
+            if legacy.is_dir():
+                log.info("Using existing workspace data at %s.", legacy)
+                return legacy.resolve()
 
     return default.resolve()
 
@@ -70,8 +64,9 @@ def exports_dir() -> Path:
     return root() / "exports"
 
 
-DB_NAME = "autoclip.db"
-LEGACY_DB_NAME = "clipforge.db"
+DB_NAME = "stomstunnerstudio.db"
+LEGACY_DB_NAME = "autoclip.db"
+PREVIOUS_DB_NAME = "clipforge.db"
 
 
 def db_path() -> Path:
@@ -83,9 +78,10 @@ def db_path() -> Path:
     base = root()
     current = base / DB_NAME
     if not current.exists():
-        legacy = base / LEGACY_DB_NAME
-        if legacy.is_file():
-            return legacy
+        for name in (LEGACY_DB_NAME, PREVIOUS_DB_NAME):
+            legacy = base / name
+            if legacy.is_file():
+                return legacy
     return current
 
 

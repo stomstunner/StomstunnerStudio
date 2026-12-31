@@ -136,8 +136,8 @@ class TestSecretsWithoutKeyring:
         assert config.get_secret("gemini") == "sk-gemini"
 
 
-def test_config_file_is_written_under_autoclip_home(autoclip_home: Path) -> None:
+def test_config_file_is_written_under_stomstunnerstudio_home(stomstunnerstudio_home: Path) -> None:
     config.save(config.load())
 
-    assert paths.config_path() == autoclip_home.resolve() / "config.json"
+    assert paths.config_path() == stomstunnerstudio_home.resolve() / "config.json"
     assert paths.config_path().exists()

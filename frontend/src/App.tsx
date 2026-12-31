@@ -9,13 +9,17 @@ const navGroups = [
   {
     label: 'Workspace',
     items: [
-      { to: '/', label: 'Create', icon: 'spark', end: true },
+      { to: '/', label: 'Home', icon: 'spark', end: true },
+      { to: '/create', label: 'Create', icon: 'plus' },
       { to: '/history', label: 'History', icon: 'layers' },
     ],
   },
   {
     label: 'Distribution',
-    items: [{ to: '/publishing', label: 'Publishing', icon: 'send' }],
+    items: [
+      { to: '/social', label: 'Social studio', icon: 'send' },
+      { to: '/publishing', label: 'Publishing setup', icon: 'settings' },
+    ],
   },
   {
     label: 'Tools',
@@ -27,9 +31,11 @@ const navGroups = [
 ]
 
 const routeTitles: [RegExp, string][] = [
-  [/^\/$/, 'Create a video'],
+  [/^\/$/, 'Studio overview'],
+  [/^\/create\/?$/, 'Create a video'],
   [/^\/history\/?$/, 'Your library'],
   [/^\/publishing\/?$/, 'Accounts & publishing'],
+  [/^\/social\/?$/, 'Social channels'],
   [/^\/assistant\/?$/, 'App assistant'],
   [/^\/settings\/?$/, 'Workspace settings'],
   [/^\/jobs\/[^/]+\/clips/, 'Review your clips'],
@@ -76,7 +82,7 @@ export function App() {
           <span className={`ml-auto hidden text-zinc-700 transition group-hover:text-violet-300 lg:block ${sidebarCollapsed ? 'lg:hidden' : ''}`}>↗</span>
         </Link>
 
-        <Link to="/" title="New video project" className={`sidebar-create mt-7 flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-xs font-bold text-white transition hover:-translate-y-0.5 ${sidebarCollapsed ? 'lg:px-0' : ''}`}>
+        <Link to="/create" title="New video project" className={`sidebar-create mt-7 flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-xs font-bold text-white transition hover:-translate-y-0.5 ${sidebarCollapsed ? 'lg:px-0' : ''}`}>
           <Icon name="plus" />{!sidebarCollapsed && <span>New video project</span>}
         </Link>
 
@@ -144,7 +150,7 @@ export function App() {
 
 function NavItem({ to, label, icon, end, collapsed = false }: { to: string; label: string; icon: string; end?: boolean; collapsed?: boolean }) {
   const location = useLocation()
-  const nestedJobRoute = to === '/' && location.pathname.startsWith('/jobs/')
+  const nestedJobRoute = to === '/create' && location.pathname.startsWith('/jobs/')
   return <NavLink to={to} end={end} title={collapsed ? label : undefined} aria-label={label} className={({ isActive }) => { const active = isActive || nestedJobRoute; return `nav-item group relative flex h-10 items-center gap-3 rounded-lg px-3 text-xs font-semibold transition ${collapsed ? 'lg:justify-center lg:px-0' : ''} ${active ? 'nav-item-active text-white' : 'text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-200'}` }}>
     {({ isActive }) => { const active = isActive || nestedJobRoute; return <>
       <span className={`${active ? 'text-violet-200' : 'text-zinc-600 group-hover:text-zinc-300'}`}><Icon name={icon} /></span>

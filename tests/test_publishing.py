@@ -16,7 +16,7 @@ from fastapi.testclient import TestClient
 
 
 @pytest.fixture
-def client(autoclip_home, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+def client(stomstunnerstudio_home, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     monkeypatch.setenv(app_module.ENV_NO_WORKER, "1")
     with TestClient(create_app()) as test_client:
         yield test_client
@@ -162,13 +162,13 @@ def test_metadata_response_never_contains_publishing_secret(client: TestClient) 
 
 
 def test_zernio_key_is_only_saved_to_keyring(
-    client: TestClient, fake_keyring, autoclip_home
+    client: TestClient, fake_keyring, stomstunnerstudio_home
 ) -> None:
     secret = "zernio-test-secret"
     response = client.put("/api/publishing/key", json={"value": secret})
     assert response.status_code == 204
-    assert fake_keyring.store[("autoclip", "zernio")] == secret
-    config_file = autoclip_home / "config.json"
+    assert fake_keyring.store[("stomstunnerstudio", "zernio")] == secret
+    config_file = stomstunnerstudio_home / "config.json"
     assert not config_file.exists() or secret not in config_file.read_text(encoding="utf-8")
     assert secret not in json.dumps(client.get("/api/publishing/status").json())
 

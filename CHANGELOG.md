@@ -1,7 +1,22 @@
 # Changelog
 
 Notable changes. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
-versions follow [semantic versioning](https://semver.org/) once 0.1.0 ships.
+versions follow [semantic versioning](https://semver.org/). Releases remain pre-1.0.
+
+## 0.2.0 - 2026-12-31
+
+### Added
+
+- Home dashboard and Social Studio views for clip status, connected destinations,
+  publishing history, and account-level automation.
+- Background-audio selection and mixing controls in the clip workflow.
+- Improved provider, workflow, and transcription dependency diagnostics.
+
+### Fixed
+
+- Whisper dependency checks now validate the actual import chain and identify
+  broken transitive dependencies such as PyAV.
+- Workflow, publishing, and media handling fixes covered by the expanded test suite.
 
 ## Unreleased
 
@@ -27,7 +42,7 @@ being validated against a fixed golden video set — see
   trim handles and caption editing, and export.
 - **Resumable stages.** Artifacts live on disk per job, so a retry restarts at the
   stage that failed.
-- **`autoclip doctor`** — probes ffmpeg features, GPU acceleration, compute-type
+- **`stomstunnerstudio doctor`** — probes ffmpeg features, GPU acceleration, compute-type
   support, and provider reachability, and explains what to do about each.
 - **End-to-end test** against real media, covering every stage with only the
   language model's answer scripted.
@@ -41,7 +56,7 @@ Each of these was found by running the thing, not by reading it:
   then can't use it. Selection now queries CTranslate2 for what it actually
   supports.
 - **CUDA libraries were installed and unloadable.** pip places them where the OS
-  loader doesn't look, so the model loaded and died at first inference. AutoClip
+  loader doesn't look, so the model loaded and died at first inference. StomstunnerStudio
   registers the directories itself.
 - **`h264_nvenc` being listed is not proof it works.** A build can require a newer
   NVENC API than the driver provides. Encoder selection now runs a one-frame probe.

@@ -5,7 +5,7 @@ compiled in, whether there's a usable GPU, which CTranslate2 compute type suits
 it, and whether the optional extras are installed.
 
 Every probe here is defensive: a missing tool is a reported finding, never an
-exception. ``autoclip doctor`` renders this report, and the pipeline reads it
+exception. ``stomstunnerstudio doctor`` renders this report, and the pipeline reads it
 to choose encoders and compute types.
 """
 
@@ -367,7 +367,10 @@ def probe_optional_deps() -> OptionalDeps:
         ("whisperx", "whisperx"),
         ("faster_whisper", "faster_whisper"),
     ):
-        setattr(deps, attr, _module_available(module))
+        # faster-whisper has native/transitive dependencies (notably PyAV). A
+        # package directory can exist while its import is broken, so validate
+        # the actual import for the core transcription dependency.
+        setattr(deps, attr, _module_available(module, validate_import=attr == "faster_whisper"))
 
     from .config import _keyring
 
@@ -377,13 +380,19 @@ def probe_optional_deps() -> OptionalDeps:
     return deps
 
 
-def _module_available(name: str) -> bool:
-    """Check importability without paying the cost of importing."""
+def _module_available(name: str, *, validate_import: bool = False) -> bool:
+    """Check package presence, optionally validating its native import chain."""
     import importlib.util
 
     try:
-        return importlib.util.find_spec(name) is not None
-    except (ImportError, ValueError):
+        if importlib.util.find_spec(name) is None:
+            return False
+        if validate_import:
+            import importlib
+
+            importlib.import_module(name)
+        return True
+    except Exception:
         return False
 
 

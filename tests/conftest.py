@@ -20,9 +20,9 @@ from autoclip import config, db, paths, system  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
-def autoclip_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
+def stomstunnerstudio_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
     """Point AUTOCLIP_HOME at a throwaway directory for every test."""
-    home = tmp_path / "autoclip_home"
+    home = tmp_path / "stomstunnerstudio_home"
     monkeypatch.setenv(paths.ENV_HOME, str(home))
     db.reset_connections()
     system.report.cache_clear()
@@ -31,8 +31,8 @@ def autoclip_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[P
 
 
 @pytest.fixture
-def initialised_db(autoclip_home: Path) -> int:
-    """An AutoClip home with the schema migrated up to date."""
+def initialised_db(stomstunnerstudio_home: Path) -> int:
+    """An StomstunnerStudio home with the schema migrated up to date."""
     return db.init()
 
 
